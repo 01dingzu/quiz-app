@@ -7,12 +7,16 @@ import { loadGuideFor, type GuideView, type DiagItem } from '../lib/guide'
  * ============================================================
  * 内容是构建期预生成、且经逐字引用校验的。信息披露的时机：
  *
- *   · 前置知识链  —— 随时可看（details 折叠），讲别的基础知识点，不泄露答案。
- *   · 知识点      —— 默认展开，可用按钮自己收起/展开，选择会记住。
+ *   · 知识点     —— 默认展开，可用按钮自己收起/展开，选择会记住。
+ *   · 前置知识链 —— 默认折叠（不泄露答案），可用按钮展开，选择会记住。
  *   · 母题 + 解题骨架 —— 默认「作答前折叠、作答后自动展开」，避免提前把题目
  *                       变成填空题；但随时可以用按钮自己切换显隐，**手动选过
  *                       之后就不再随作答状态自动变化**。
  *   · 干扰项诊断   —— **只在作答后出现**，逐条说明每个错误选项错在哪。
+ *
+ * 三个区块的显隐控件统一为右侧胶囊按钮（button.guide-toggle）：早前「前置知识」
+ * 用原生 <details>/<summary>，整行可点、箭头内联、状态不跨题保持，和上下两块
+ * 不是一类控件。统一后三者都靠右、都有 on 态与 title、都由同一份偏好驱动。
  *
  * 显隐偏好存 localStorage（quiz-app:guide-pref），跨题、跨会话保持 ——
  * 否则每换一道题都要重新点一次，移动端尤其烦。
@@ -31,12 +35,14 @@ interface Props {
 type GuidePref = {
   /** 知识点区块是否展开 */
   topic: boolean
+  /** 前置知识链是否展开（默认折叠，避免一上来就铺开一长串） */
+  prereq: boolean
   /** 母题骨架：'auto' = 跟随作答时机；true / false = 用户手动固定 */
   mother: boolean | 'auto'
 }
 
 const PREF_KEY = 'quiz-app:guide-pref'
-const DEFAULT_PREF: GuidePref = { topic: true, mother: 'auto' }
+const DEFAULT_PREF: GuidePref = { topic: true, prereq: false, mother: 'auto' }
 
 function loadPref(): GuidePref {
   try {
@@ -45,6 +51,8 @@ function loadPref(): GuidePref {
     const v = JSON.parse(raw) as Partial<GuidePref>
     return {
       topic: typeof v.topic === 'boolean' ? v.topic : true,
+      // 旧版本没有 prereq 字段（那时用原生 details 折叠），沿用「默认折叠」
+      prereq: typeof v.prereq === 'boolean' ? v.prereq : false,
       mother: typeof v.mother === 'boolean' ? v.mother : 'auto',
     }
   } catch {
@@ -136,16 +144,13 @@ export default function AiGuide({ question, revealed }: Props) {
   const diags = entry ? Object.entries(entry.d) : []
   // 'auto' 时保留原来的「作答前折叠、作答后展开」时机；手动选过则以用户选择为准
   const topicOpen = pref.topic
+  const prereqOpen = pref.prereq
   const motherOpen = pref.mother === 'auto' ? revealed : pref.mother
   const showDiag = revealed && diags.length > 0
 
-  const toggleTopic = () => {
-    const next = { ...pref, topic: !topicOpen }
-    setPref(next)
-    savePref(next)
-  }
-  const toggleMother = () => {
-    const next = { ...pref, mother: !motherOpen }
+  const toggle = (key: 'topic' | 'prereq' | 'mother') => {
+    const cur = key === 'mother' ? motherOpen : key === 'prereq' ? prereqOpen : topicOpen
+    const next = { ...pref, [key]: !cur }
     setPref(next)
     savePref(next)
   }
@@ -169,7 +174,7 @@ export default function AiGuide({ question, revealed }: Props) {
             <span className="guide-chapter">{topic.chapter}</span>
             <button
               className={'guide-toggle' + (topicOpen ? ' on' : '')}
-              onClick={toggleTopic}
+              onClick={() => toggle('topic')}
               title="显示 / 隐藏知识点讲解；此选择会被记住，之后每道题都按此显示"
             >
               {topicOpen ? '隐藏 ▲' : '展开 ▼'}
@@ -190,21 +195,30 @@ export default function AiGuide({ question, revealed }: Props) {
       )}
 
       {prereqs.length > 0 && (
-        <details className="guide-block guide-fold">
-          <summary className="guide-h">
+        <div className="guide-block">
+          <div className="guide-h">
             <span className="guide-h-t">前置知识</span>
             <span className="guide-h-sub">{prereqs.length} 项 · 按学习顺序</span>
-          </summary>
-          <ol className="guide-pre">
-            {prereqs.map((p, i) => (
-              <li key={p.id}>
-                <span className="guide-pre-idx">{i + 1}</span>
-                <span className="guide-pre-name">{p.name}</span>
-                <span className="guide-pre-sum">{p.summary}</span>
-              </li>
-            ))}
-          </ol>
-        </details>
+            <button
+              className={'guide-toggle' + (prereqOpen ? ' on' : '')}
+              onClick={() => toggle('prereq')}
+              title="显示 / 隐藏前置知识链；此选择会被记住，之后每道题都按此显示"
+            >
+              {prereqOpen ? '隐藏 ▲' : '展开 ▼'}
+            </button>
+          </div>
+          {prereqOpen && (
+            <ol className="guide-pre">
+              {prereqs.map((p, i) => (
+                <li key={p.id}>
+                  <span className="guide-pre-idx">{i + 1}</span>
+                  <span className="guide-pre-name">{p.name}</span>
+                  <span className="guide-pre-sum">{p.summary}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       )}
 
       {mother && (
@@ -213,7 +227,7 @@ export default function AiGuide({ question, revealed }: Props) {
             <span className="guide-h-t">母题</span>
             <button
               className={'guide-toggle' + (motherOpen ? ' on' : '')}
-              onClick={toggleMother}
+              onClick={() => toggle('mother')}
               title="显示 / 隐藏解题骨架；此选择会被记住，手动选过后不再随作答自动展开"
             >
               {motherOpen ? '隐藏骨架 ▲' : revealed ? '显示骨架 ▼' : '想不出来？看骨架 ▼'}

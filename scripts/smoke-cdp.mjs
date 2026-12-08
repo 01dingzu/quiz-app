@@ -787,6 +787,44 @@ await goto('/')
     if ((await clickButton('下一题', 'startsWith')) !== 'OK') break
   }
 
+  // 三个区块的显隐控件必须是同一类：右侧胶囊按钮，不再混用原生 details/summary
+  const guideCtl = await evaluate(`(() => {
+    const bs = [...document.querySelectorAll('.guide button.guide-toggle')]
+    return {
+      count: bs.length,
+      allInH: bs.every((b) => !!b.closest('.guide-h')),
+      allHaveTitle: bs.every((b) => !!b.title),
+      legacy: document.querySelectorAll('.guide details, .guide summary, .guide .guide-fold').length,
+    }
+  })()`)
+  check(
+    'AI 指引显隐控件统一（≥2 个同类胶囊按钮 / 位于标题行 / 带提示 / 无原生折叠残留）',
+    guideCtl.count >= 2 && guideCtl.allInH && guideCtl.allHaveTitle && guideCtl.legacy === 0,
+    JSON.stringify(guideCtl),
+  )
+
+  // 前置知识：点胶囊按钮能展开有序链、按钮切到「隐藏 ▲」on 态，且偏好写入 localStorage
+  const findPreBtn = `[...document.querySelectorAll('.guide .guide-h')].find((x) => (x.innerText || '').includes('前置知识'))?.querySelector('button.guide-toggle')`
+  // 若上一轮遗留了展开态，先收起，保证下面从折叠态开始测
+  if (await evaluate(`!!document.querySelector('.guide .guide-pre')`)) {
+    await evaluate(`(() => { const b = ${findPreBtn}; if (b) b.click() })()`)
+    await sleep(220)
+  }
+  const preClicked = await evaluate(`(() => { const b = ${findPreBtn}; if (!b) return 'NO_BTN'; b.click(); return 'OK' })()`)
+  await sleep(260)
+  const preItems = await evaluate(`document.querySelectorAll('.guide .guide-pre li').length`)
+  const preOn = await evaluate(`(() => { const b = ${findPreBtn}; return !!b && b.classList.contains('on') && (b.innerText || '').includes('隐藏') })()`)
+  check(
+    '前置知识胶囊按钮可展开有序链并切到「隐藏 ▲」on 态',
+    preClicked === 'OK' && preItems >= 2 && preOn === true,
+    `clicked=${preClicked} items=${preItems} on=${preOn}`,
+  )
+  const prePref = await evaluate(`localStorage.getItem('quiz-app:guide-pref') || ''`)
+  check('前置知识显隐写入 quiz-app:guide-pref（跨题记忆）', /"prereq":true/.test(prePref), prePref)
+  // 收起还原，避免把展开态带给后续段
+  await evaluate(`(() => { const b = ${findPreBtn}; if (b) b.click() })()`)
+  await sleep(200)
+
   check('该池题目渲染出 AI 指引面板', sawGuide === true, `第 ${scanned + 1} 题命中`)
   check('作答前不出现干扰项诊断（防提前送答案）', preAnswerDiag === 0, `n=${preAnswerDiag}`)
   check('作答前母题骨架折叠、不渲染步骤', foldedOk === true)

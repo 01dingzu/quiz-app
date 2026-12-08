@@ -14,9 +14,11 @@ import { loadGuideFor, type GuideView, type DiagItem } from '../lib/guide'
  *                       之后就不再随作答状态自动变化**。
  *   · 干扰项诊断   —— **只在作答后出现**，逐条说明每个错误选项错在哪。
  *
- * 三个区块的显隐控件统一为右侧胶囊按钮（button.guide-toggle）：早前「前置知识」
- * 用原生 <details>/<summary>，整行可点、箭头内联、状态不跨题保持，和上下两块
- * 不是一类控件。统一后三者都靠右、都有 on 态与 title、都由同一份偏好驱动。
+ * 三个区块的显隐控件统一为右侧胶囊按钮（button.guide-toggle），文案也统一成
+ * 「展开 ▼ / 隐藏 ▲」：早前「前置知识」用原生 <details>/<summary>，整行可点、
+ * 箭头内联、状态不跨题保持；「母题」则用「想不出来？看骨架」长文案，折叠时
+ * 还多一行说明文字。统一后三者都靠右、都有 on 态与 title、都由同一份偏好驱动，
+ * 折叠态都不额外渲染内容。
  *
  * 显隐偏好存 localStorage（quiz-app:guide-pref），跨题、跨会话保持 ——
  * 否则每换一道题都要重新点一次，移动端尤其烦。
@@ -230,18 +232,16 @@ export default function AiGuide({ question, revealed }: Props) {
               onClick={() => toggle('mother')}
               title="显示 / 隐藏解题骨架；此选择会被记住，手动选过后不再随作答自动展开"
             >
-              {motherOpen ? '隐藏骨架 ▲' : revealed ? '显示骨架 ▼' : '想不出来？看骨架 ▼'}
+              {motherOpen ? '隐藏 ▲' : '展开 ▼'}
             </button>
           </div>
-          {motherOpen ? (
+          {motherOpen && (
             <>
               <div className="guide-mt-name">{mother.name}</div>
               <ol className="guide-skel">
                 {mother.skeleton.map((s, i) => <li key={i}>{s}</li>)}
               </ol>
             </>
-          ) : (
-            <div className="guide-hidden">解题骨架已折叠 —— 先自己走一遍，再看它怎么走。</div>
           )}
         </div>
       )}

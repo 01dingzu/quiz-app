@@ -745,12 +745,18 @@ await goto('/')
     // 作答前：干扰项诊断必须一条都不在 DOM 里
     preAnswerDiag = await evaluate(`document.querySelectorAll('.guide-list').length`)
 
-    // 作答前：母题骨架必须折叠；点「想不出来？」属于用户主动求助，允许展开
-    const folded = await evaluate(`!!document.querySelector('.guide-hidden')`)
+    // 作答前：母题骨架必须折叠（无步骤、按钮为「展开 ▼」）；点开属于用户主动求助，允许展开
     const skelBefore = await evaluate(`document.querySelectorAll('.guide-skel').length`)
-    foldedOk = folded && skelBefore === 0
+    const motherBtn = `[...document.querySelectorAll('.guide .guide-h')].find((x) => (x.innerText || '').includes('母题'))?.querySelector('button.guide-toggle')`
+    const folded = await evaluate(`(() => {
+      const b = ${motherBtn}
+      return !!b && !b.classList.contains('on') && (b.innerText || '').includes('展开')
+    })()`)
+    // 循环里点开过骨架会把 pref.mother 固定为 true，后续题自动展开；
+    // 故用「至少观测到一次作答前折叠」，避免被后续题的状态覆盖成失败
+    foldedOk = foldedOk || (folded && skelBefore === 0)
     if (folded) {
-      const peeked = await clickButton('想不出来？看解题骨架')
+      const peeked = await evaluate(`(() => { const b = ${motherBtn}; if (!b) return 'NO_BTN'; b.click(); return 'OK' })()`)
       peekOk = peeked === 'OK' && (await evaluate(`document.querySelectorAll('.guide-skel li').length`)) >= 3
     }
 
@@ -795,11 +801,20 @@ await goto('/')
       allInH: bs.every((b) => !!b.closest('.guide-h')),
       allHaveTitle: bs.every((b) => !!b.title),
       legacy: document.querySelectorAll('.guide details, .guide summary, .guide .guide-fold').length,
+      labels: bs.map((b) => (b.innerText || '').trim()),
+      labelOk: bs.every((b) => ['展开 ▼', '隐藏 ▲'].includes((b.innerText || '').trim())),
+      hiddenHint: document.querySelectorAll('.guide .guide-hidden').length,
+      hiddenText: (document.querySelector('.guide')?.innerText || '').includes('解题骨架已折叠'),
     }
   })()`)
   check(
     'AI 指引显隐控件统一（≥2 个同类胶囊按钮 / 位于标题行 / 带提示 / 无原生折叠残留）',
     guideCtl.count >= 2 && guideCtl.allInH && guideCtl.allHaveTitle && guideCtl.legacy === 0,
+    JSON.stringify(guideCtl),
+  )
+  check(
+    '三块按钮文案统一为「展开 ▼ / 隐藏 ▲」，且折叠态不再显示说明文字',
+    guideCtl.labelOk === true && guideCtl.hiddenHint === 0 && guideCtl.hiddenText === false,
     JSON.stringify(guideCtl),
   )
 
@@ -827,8 +842,8 @@ await goto('/')
 
   check('该池题目渲染出 AI 指引面板', sawGuide === true, `第 ${scanned + 1} 题命中`)
   check('作答前不出现干扰项诊断（防提前送答案）', preAnswerDiag === 0, `n=${preAnswerDiag}`)
-  check('作答前母题骨架折叠、不渲染步骤', foldedOk === true)
-  check('点「想不出来？」可展开解题骨架（≥3 步）', peekOk === true)
+  check('作答前母题骨架折叠、不渲染步骤（按钮为「展开 ▼」）', foldedOk === true)
+  check('点母题「展开 ▼」可展开解题骨架（≥3 步）', peekOk === true)
   check('作答后出现干扰项诊断', diagCount === 3, `items=${diagCount}`)
   check('每条诊断都带来源徽标', badges.length === diagCount, `badges=${badges.length}`)
   check(

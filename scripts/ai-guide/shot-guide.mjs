@@ -213,7 +213,14 @@ async function captureOne({ year, keepChip, name, peek }) {
 
   if (peek) {
     // 作答前先展开母题骨架，顺便留下骨架的视觉记录
-    const peeked = await clickButton('想不出来？看解题骨架')
+    // 三个按钮文案已统一为「展开 ▼」，必须按母题标题行精确定位，不能按文案找
+    const peeked = await evaluate(`(() => {
+      const h = [...document.querySelectorAll('.guide .guide-h')].find((x) => (x.innerText || '').includes('母题'))
+      const b = h && h.querySelector('button.guide-toggle')
+      if (!b) return 'NO_BTN'
+      b.click()
+      return 'OK'
+    })()`)
     console.log(`  母题骨架展开：${peeked}`)
   }
 

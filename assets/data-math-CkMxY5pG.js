@@ -257,16 +257,23 @@ $\\sum_{n=1}^{\\infty} a_n (x - 1)^n$ 的收敛区间为 $-1 < x - 1 < 1$ ，即
 因为 $\\sqrt{3} - 1 \\in (-1, 1)$ , $3 - 1 \\notin [-1, 1]$ ,
 所以级数 $\\sum_{n=1}^{\\infty} a_n (x - 1)^n$ 在 $x = \\sqrt{3}$ 处绝对收敛，在 $x = 3$ 处发散，
 因为 $\\sum_{n=1}^{\\infty} n a_n (x - 1)^n$ 与 $\\sum_{n=1}^{\\infty} a_n (x - 1)^n$ 收敛半径相同、收敛区间相同，
-所以 $\\sum_{n=1}^{\\infty} n a_n (x - 1)^n$ 在 $x = \\sqrt{3}$ 处绝对收敛，在 $x = 3$ 处发散，应选(B).`,score:4},{id:"math-2015-05",year:2015,no:5,paper:"数学一",subject:"高等数学",type:"single",stem:"设矩阵 A. = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & a \\\\ 1 & 4 & a^2 \\end{pmatrix}, \\mathbf{b} = \\begin{pmatrix} 1 \\\\ d \\\\ d^2 \\end{pmatrix}$ . 若集合 $\\Omega = \\{1, 2\\}$ ，则线性方程组 $\\mathbf{Ax} = \\mathbf{b}$ 有无穷多解的充分必要条件为（ ）",options:{A:"$a \\notin \\Omega, d \\notin \\Omega$ .",B:"$a \\notin \\Omega, d \\in \\Omega$ .",C:"$a\\in \\Omega ,d\\notin \\Omega$",D:"$a\\in \\Omega ,d\\in \\Omega$"},answer:"D",explanation:`因为 $AX = b$ 有无数个解，所以 $r(A) = r(\\overline{A}) < 3$
-由 $|\\mathbf{A}| = (a - 1)(a - 2) = 0$ 得 $a = 1, a = 2$
-当 $a = 1$ 时，
+所以 $\\sum_{n=1}^{\\infty} n a_n (x - 1)^n$ 在 $x = \\sqrt{3}$ 处绝对收敛，在 $x = 3$ 处发散，应选(B).`,score:4},{id:"math-2015-05",year:2015,no:5,paper:"数学一",subject:"高等数学",type:"single",stem:"设矩阵 $A = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & a \\\\ 1 & 4 & a^2 \\end{pmatrix}$, $\\mathbf{b} = \\begin{pmatrix} 1 \\\\ d \\\\ d^2 \\end{pmatrix}$. 若集合 $\\Omega = \\{1, 2\\}$，则线性方程组 $\\mathbf{Ax} = \\mathbf{b}$ 有无穷多解的充分必要条件为（ ）",options:{A:"$a \\notin \\Omega, d \\notin \\Omega$ .",B:"$a \\notin \\Omega, d \\in \\Omega$ .",C:"$a\\in \\Omega ,d\\notin \\Omega$",D:"$a\\in \\Omega ,d\\in \\Omega$"},answer:"D",explanation:`线性方程组 $\\mathbf{Ax}=\\mathbf{b}$ 有无穷多解，当且仅当 $r(A)=r(A\\mid b)<3$。
+
+$A$ 是节点为 $1,2,a$ 的范德蒙德矩阵，$|A|=(a-1)(a-2)$。因此必须 $|A|=0$，即 $a\\in\\Omega=\\{1,2\\}$。
+
+当 $a=1$ 时
 $$
-\\overline {{A}} = \\left(\\begin{array}{c c c c}1&1&1&1\\\\1&2&1&d\\\\1&4&1&d ^ {2}\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c}1&1&1&1\\\\0&1&0&d - 1\\\\0&3&0&d ^ {2} - 1\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c}1&1&1&1\\\\0&1&0&d - 1\\\\0&0&0&d ^ {2} - 3 d + 2\\end{array}\\right),
+(A\\mid b)=\\left(\\begin{array}{ccc|c}1&1&1&1\\\\1&2&1&d\\\\1&4&1&d^2\\end{array}\\right)\\longrightarrow\\left(\\begin{array}{ccc|c}1&1&1&1\\\\0&1&0&d-1\\\\0&0&0&d^2-3d+2\\end{array}\\right).
 $$
-因为方程组有无数个解，所以 $d = 1$ 或 $d = 2$
-当 $a = 2$ 时，
+此时 $r(A)=2$，故需 $d^2-3d+2=0$，即 $d\\in\\Omega$。
+
+当 $a=2$ 时同理
 $$
-\\overline {{A}} = \\left(\\begin{array}{c c c c}1&1&1&1\\\\1&2&2&d\\\\1&4&4&d ^ {2}\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c}1&1&1&1\\\\0&1&1&d - 1\\\\0&3&3&d ^ {2} - 1\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c …`,score:4},{id:"math-2015-06",year:2015,no:6,paper:"数学一",subject:"高等数学",type:"single",stem:"设二次型 $f(x_{1}, x_{2}, x_{3})$ 在正交变换 $\\mathbf{x} = \\mathbf{P}\\mathbf{y}$ 下的标准形为 $2y_{1}^{2} + y_{2}^{2} - y_{3}^{2}$ ，其中 $\\mathbf{P} = (\\mathbf{e}_{1}, \\mathbf{e}_{2}, \\mathbf{e}_{3})$ 。若 $Q = (e_{1}, -e_{3}, e_{2})$ ，则 $f(x_{1}, x_{2}, x_{3})$ 在正交变换 $\\mathbf{x} = Q\\mathbf{y}$ 下的标准形为（ ）",options:{A:"$2y_{1}^{2} - y_{2}^{2} + y_{3}^{2}$ .",B:"$2y_{1}^{2} + y_{2}^{2} - y_{3}^{2}$ .",C:"$2y_{1}^{2} - y_{2}^{2} - y_{3}^{2}$ .",D:"$2y_{1}^{2} + y_{2}^{2} + y_{3}^{2}$ ."},answer:"A",explanation:`因为 $f(x_{1},x_{2},x_{3})$ 经过正交变换 $\\mathbf{X} = \\mathbf{P}\\mathbf{Y}$ 化为标准形 $2y_{1}^{2} + y_{2}^{2} - y_{3}^{2}$
+(A\\mid b)=\\left(\\begin{array}{ccc|c}1&1&1&1\\\\1&2&2&d\\\\1&4&4&d^2\\end{array}\\right)\\longrightarrow\\left(\\begin{array}{ccc|c}1&1&1&1\\\\0&1&1&d-1\\\\0&0&0&d^2-3d+2\\end{array}\\right),
+$$
+同样要求 $d\\in\\Omega$；反之当 $a\\in\\Omega,\\,d\\in\\Omega$ 时确有 $r(A)=r(A\\mid b)=2<3$。
+
+所以充要条件是 $a\\in\\Omega,\\,d\\in\\Omega$，选 D。`,score:4},{id:"math-2015-06",year:2015,no:6,paper:"数学一",subject:"高等数学",type:"single",stem:"设二次型 $f(x_{1}, x_{2}, x_{3})$ 在正交变换 $\\mathbf{x} = \\mathbf{P}\\mathbf{y}$ 下的标准形为 $2y_{1}^{2} + y_{2}^{2} - y_{3}^{2}$ ，其中 $\\mathbf{P} = (\\mathbf{e}_{1}, \\mathbf{e}_{2}, \\mathbf{e}_{3})$ 。若 $Q = (e_{1}, -e_{3}, e_{2})$ ，则 $f(x_{1}, x_{2}, x_{3})$ 在正交变换 $\\mathbf{x} = Q\\mathbf{y}$ 下的标准形为（ ）",options:{A:"$2y_{1}^{2} - y_{2}^{2} + y_{3}^{2}$ .",B:"$2y_{1}^{2} + y_{2}^{2} - y_{3}^{2}$ .",C:"$2y_{1}^{2} - y_{2}^{2} - y_{3}^{2}$ .",D:"$2y_{1}^{2} + y_{2}^{2} + y_{3}^{2}$ ."},answer:"A",explanation:`因为 $f(x_{1},x_{2},x_{3})$ 经过正交变换 $\\mathbf{X} = \\mathbf{P}\\mathbf{Y}$ 化为标准形 $2y_{1}^{2} + y_{2}^{2} - y_{3}^{2}$
 所以 A.$ 的特征值为 $\\lambda_1 = 2, \\lambda_2 = 1, \\lambda_3 = -1$ ，其对应的特征向量为 $e_1, e_2, e_3$
 因为 $e_1, - e_3,e_2$ 为特征值2，一1，1对应的特征向量，
 所以 $X = QY$ 下二次型的标准形为 $2y_{1}^{2} - y_{2}^{2} + y_{3}^{2}$ ，应选(A).`,score:4},{id:"math-2015-07",year:2015,no:7,paper:"数学一",subject:"线性代数",type:"single",stem:"若 $A, B$ 为任意两个随机事件，则( )",options:{A:"P(AB)\\leqslant P(A)P(B).",B:"$P(AB) \\geqslant P(A)P(B)$ .",C:"$P(AB) \\leqslant \\frac{P(A) + P(B)}{2}$ .",D:"$P(AB) \\geqslant \\frac{P(A) + P(B)}{2}$ ."},answer:"C",explanation:`$P(A + B) = P(A) + P(B) - P(AB)$

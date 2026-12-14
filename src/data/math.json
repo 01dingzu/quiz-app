@@ -1206,7 +1206,7 @@
   "paper": "数学一",
   "subject": "高等数学",
   "type": "single",
-  "stem": "设矩阵 A. = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & a \\\\ 1 & 4 & a^2 \\end{pmatrix}, \\mathbf{b} = \\begin{pmatrix} 1 \\\\ d \\\\ d^2 \\end{pmatrix}$ . 若集合 $\\Omega = \\{1, 2\\}$ ，则线性方程组 $\\mathbf{Ax} = \\mathbf{b}$ 有无穷多解的充分必要条件为（ ）",
+  "stem": "设矩阵 $A = \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & a \\\\ 1 & 4 & a^2 \\end{pmatrix}$, $\\mathbf{b} = \\begin{pmatrix} 1 \\\\ d \\\\ d^2 \\end{pmatrix}$. 若集合 $\\Omega = \\{1, 2\\}$，则线性方程组 $\\mathbf{Ax} = \\mathbf{b}$ 有无穷多解的充分必要条件为（ ）",
   "options": {
    "A": "$a \\notin \\Omega, d \\notin \\Omega$ .",
    "B": "$a \\notin \\Omega, d \\in \\Omega$ .",
@@ -1214,7 +1214,7 @@
    "D": "$a\\in \\Omega ,d\\in \\Omega$"
   },
   "answer": "D",
-  "explanation": "因为 $AX = b$ 有无数个解，所以 $r(A) = r(\\overline{A}) < 3$\n由 $|\\mathbf{A}| = (a - 1)(a - 2) = 0$ 得 $a = 1, a = 2$\n当 $a = 1$ 时，\n$$\n\\overline {{A}} = \\left(\\begin{array}{c c c c}1&1&1&1\\\\1&2&1&d\\\\1&4&1&d ^ {2}\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c}1&1&1&1\\\\0&1&0&d - 1\\\\0&3&0&d ^ {2} - 1\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c}1&1&1&1\\\\0&1&0&d - 1\\\\0&0&0&d ^ {2} - 3 d + 2\\end{array}\\right),\n$$\n因为方程组有无数个解，所以 $d = 1$ 或 $d = 2$\n当 $a = 2$ 时，\n$$\n\\overline {{A}} = \\left(\\begin{array}{c c c c}1&1&1&1\\\\1&2&2&d\\\\1&4&4&d ^ {2}\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c}1&1&1&1\\\\0&1&1&d - 1\\\\0&3&3&d ^ {2} - 1\\end{array}\\right)\\rightarrow \\left(\\begin{array}{c c c c …",
+  "explanation": "线性方程组 $\\mathbf{Ax}=\\mathbf{b}$ 有无穷多解，当且仅当 $r(A)=r(A\\mid b)<3$。\n\n$A$ 是节点为 $1,2,a$ 的范德蒙德矩阵，$|A|=(a-1)(a-2)$。因此必须 $|A|=0$，即 $a\\in\\Omega=\\{1,2\\}$。\n\n当 $a=1$ 时\n$$\n(A\\mid b)=\\left(\\begin{array}{ccc|c}1&1&1&1\\\\1&2&1&d\\\\1&4&1&d^2\\end{array}\\right)\\longrightarrow\\left(\\begin{array}{ccc|c}1&1&1&1\\\\0&1&0&d-1\\\\0&0&0&d^2-3d+2\\end{array}\\right).\n$$\n此时 $r(A)=2$，故需 $d^2-3d+2=0$，即 $d\\in\\Omega$。\n\n当 $a=2$ 时同理\n$$\n(A\\mid b)=\\left(\\begin{array}{ccc|c}1&1&1&1\\\\1&2&2&d\\\\1&4&4&d^2\\end{array}\\right)\\longrightarrow\\left(\\begin{array}{ccc|c}1&1&1&1\\\\0&1&1&d-1\\\\0&0&0&d^2-3d+2\\end{array}\\right),\n$$\n同样要求 $d\\in\\Omega$；反之当 $a\\in\\Omega,\\,d\\in\\Omega$ 时确有 $r(A)=r(A\\mid b)=2<3$。\n\n所以充要条件是 $a\\in\\Omega,\\,d\\in\\Omega$，选 D。",
   "score": 4
  },
  {
@@ -1244,7 +1244,7 @@
   "type": "single",
   "stem": "若 $A, B$ 为任意两个随机事件，则( )",
   "options": {
-   "A": "P(AB)\\leqslant P(A)P(B).",
+   "A": "$P(AB)\\leqslant P(A)P(B).$",
    "B": "$P(AB) \\geqslant P(A)P(B)$ .",
    "C": "$P(AB) \\leqslant \\frac{P(A) + P(B)}{2}$ .",
    "D": "$P(AB) \\geqslant \\frac{P(A) + P(B)}{2}$ ."
@@ -1931,7 +1931,7 @@
    "A": "$r(\\mathbf{A}, \\mathbf{AB}) = r(\\mathbf{A})$ .",
    "B": "$r(\\mathbf{A}, \\mathbf{B}\\mathbf{A}) = r(\\mathbf{A})$ .",
    "C": "$r(\\mathbf{A}, \\mathbf{B}) = \\max \\{r(\\mathbf{A}), r(\\mathbf{B})\\}$ .",
-   "D": "r(\\mathbf{A},\\mathbf{B}) = r(\\mathbf{A}^{\\mathrm{T}},\\mathbf{B}^{\\mathrm{T}})."
+   "D": "$r(\\mathbf{A},\\mathbf{B}) = r(\\mathbf{A}^{\\mathrm{T}},\\mathbf{B}^{\\mathrm{T}}).$"
   },
   "answer": "A",
   "explanation": "$(A,AB) = A(E,B)$\n显然 $r(\\mathbf{A},\\mathbf{AB}) = r[\\mathbf{A}(\\mathbf{E},\\mathbf{B})]\\leqslant r(\\mathbf{A}),$\n又 $r(A, AB) \\geqslant r(A)$ ,\n于是 $r(\\mathbf{A},\\mathbf{AB}) = r(\\mathbf{A})$ ，应选（A）.",
@@ -2171,7 +2171,7 @@
    "A": "$r(\\mathbf{A}) = 2, r(\\overline{\\mathbf{A}}) = 3.$",
    "B": "$r(\\mathbf{A}) = 2, r(\\overline{\\mathbf{A}}) = 2.$",
    "C": "$r(\\mathbf{A}) = 1, r(\\overline{\\mathbf{A}}) = 2.$",
-   "D": "r(\\mathbf{A}) = 1,r(\\overline{\\mathbf{A}}) = 1."
+   "D": "$r(\\mathbf{A}) = 1,r(\\overline{\\mathbf{A}}) = 1.$"
   },
   "answer": "A",
   "explanation": "A. = \\begin{pmatrix} a_{11} & a_{12} & a_{13}\\\\ a_{21} & a_{22} & a_{23}\\\\ a_{31} & a_{32} & a_{33} \\end{pmatrix}$ ， $\\overline{\\mathbf{A}} = \\begin{pmatrix} a_{11} & a_{12} & a_{13} & d_1\\\\ a_{21} & a_{22} & a_{23} & d_2\\\\ a_{31} & a_{32} & a_{33} & d_3 \\end{pmatrix}$\n因为任两个平面不平行，所以 $r(\\mathbf{A})\\geqslant 2$\n又因为三个平面没有公共的交点，所以 $r(\\mathbf{A}) < r(\\overline{\\mathbf{A}})$\n再由 $r(\\overline{\\mathbf{A}})\\leqslant 3$ 得 $r(\\mathbf{A}) = 2,r(\\overline{\\mathbf{A}}) = 3$ ，应选（A）.",
@@ -2577,9 +2577,9 @@
   "stem": "设函数 $f(x) = \\frac{\\sin x}{1 + x^2}$ 在 $x = 0$ 处的3次泰勒多项式为 $ax + bx^2 + cx^3$ ，则（ ）.",
   "options": {
    "A": "$a = 1, b = 0, c = -\\frac{7}{6}$",
-   "B": "a = 1,b = 0,c = \\frac{7}{6}",
+   "B": "$a = 1,b = 0,c = \\frac{7}{6}$",
    "C": "$a = -1, b = -1, c = -\\frac{7}{6}$",
-   "D": "a = -1,b = -1,c = \\frac{7}{6}"
+   "D": "$a = -1,b = -1,c = \\frac{7}{6}$"
   },
   "answer": "A",
   "explanation": "因为 $f(x) = \\frac{\\sin x}{1 + x^2}$ 为奇函数，所以 $b = 0$\n由 $\\sin x = x - \\frac{x^3}{6} + o(x^3), \\frac{1}{1 + x^2} = 1 - x^2 + o(x^3)$ 得\n$$\nf (x) = \\frac {\\sin x}{1 + x ^ {2}} = x - \\frac {7}{6} x ^ {3} + o \\left(x ^ {3}\\right),\n$$\n应选（A）.",
@@ -2800,7 +2800,7 @@
   "options": {
    "A": "$f(1) = 0$ .",
    "B": "$\\lim_{x\\to 1}f(x) = 0.$",
-   "C": "f^{\\prime}(1) = 1.",
+   "C": "$f^{\\prime}(1) = 1.$",
    "D": "$\\lim_{x\\to 1}f'(x) = 1.$"
   },
   "answer": "B",
@@ -2816,10 +2816,10 @@
   "type": "single",
   "stem": "设 $f(u)$ 可导， $z = xyf\\left(\\frac{y}{x}\\right)$ ，若 $x \\frac{\\partial z}{\\partial x} + y \\frac{\\partial z}{\\partial y} = y^2 (\\ln y - \\ln x)$ ，则（ ）",
   "options": {
-   "A": "f(1) = \\frac{1}{2},f^{\\prime}(1) = 0.",
+   "A": "$f(1) = \\frac{1}{2},f^{\\prime}(1) = 0.$",
    "B": "$f(1) = 0, f'(1) = \\frac{1}{2}$ .",
-   "C": "f(1) = \\frac{1}{2},f^{\\prime}(1) = 1.",
-   "D": "f(1) = 0,f^{\\prime}(1) = 1."
+   "C": "$f(1) = \\frac{1}{2},f^{\\prime}(1) = 1.$",
+   "D": "$f(1) = 0,f^{\\prime}(1) = 1.$"
   },
   "answer": "B",
   "explanation": "",

@@ -6,6 +6,8 @@ import { CALCULUS3_LESSONS } from './lessons/calculus3'
 import { CALCULUS4_LESSONS } from './lessons/calculus4'
 import { CALCULUS5_LESSONS } from './lessons/calculus5'
 import { CALCULUS6_LESSONS } from './lessons/calculus6'
+import { CALCULUS7_LESSONS } from './lessons/calculus7'
+import { CALCULUS8_LESSONS } from './lessons/calculus8'
 import { LINEAR_LESSONS } from './lessons/linear'
 import { LINEAR2_LESSONS } from './lessons/linear2'
 import { PROB_LESSONS } from './lessons/prob'
@@ -35,6 +37,8 @@ import { POLITICS_LESSONS } from './lessons/politics'
 //   lessons/calculus4.ts 高数：多元微分 / 多重积分 / 级数判别 / 一阶方程 / 傅里叶
 //   lessons/calculus5.ts 高数一元微分学：可导性判定 / 求导与微分计算 / 闭区间最值与应用
 //   lessons/calculus6.ts 高数多元微分学深化：连续偏导可微 / 链式隐函数几何 / 条件极值与闭区域最值
+//   lessons/calculus7.ts 高数级数深化：收敛半径与收敛域 / 判别进阶与绝对收敛 / 展开与数项求和
+//   lessons/calculus8.ts 高数曲线曲面积分深化：两类曲线积分 / 两类曲面积分与高斯补面 / 公式深水区
 //   lessons/linear.ts    线代：特征值与相似对角化
 //   lessons/linear2.ts   线代：矩阵 / 向量组 / 方程组 / 二次型
 //   lessons/prob.ts      概率：贝叶斯 / 矩估计与最大似然
@@ -63,6 +67,10 @@ const ALL_LESSONS: Lesson[] = [
   ...CALCULUS5_LESSONS,
   // 多元微分学深化系列：概念 → 链式与几何 → 条件极值
   ...CALCULUS6_LESSONS,
+  // 曲线曲面积分深化系列：曲线 → 曲面 → 公式深水区
+  ...CALCULUS8_LESSONS,
+  // 级数深化系列：定收敛域 → 判敛散 → 求和
+  ...CALCULUS7_LESSONS,
   ...LINEAR_LESSONS,
   ...LINEAR2_LESSONS,
   ...PROB_LESSONS,
@@ -103,9 +111,17 @@ const ORDER: string[] = [
   'lsn-mdiff-chain',
   'lsn-mdiff-extremum',
   'lsn-double',
+  // 曲线曲面积分：总卡当速查，三张深化卡按曲线 → 曲面 → 公式深水区排
   'lsn-mint',
+  'lsn-ci-two',
+  'lsn-si-gauss',
+  'lsn-field-adv',
+  // 级数：先判敛散（总卡），再定收敛域、判进阶，最后求和与展开
   'lsn-stest',
+  'lsn-series-radius',
+  'lsn-series-adv',
   'lsn-series',
+  'lsn-series-expand',
   'lsn-ode1',
   'lsn-ode2',
   'lsn-fourier',

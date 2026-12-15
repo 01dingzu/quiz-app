@@ -5,6 +5,7 @@ import { CALCULUS2_LESSONS } from './lessons/calculus2'
 import { CALCULUS3_LESSONS } from './lessons/calculus3'
 import { CALCULUS4_LESSONS } from './lessons/calculus4'
 import { CALCULUS5_LESSONS } from './lessons/calculus5'
+import { CALCULUS6_LESSONS } from './lessons/calculus6'
 import { LINEAR_LESSONS } from './lessons/linear'
 import { LINEAR2_LESSONS } from './lessons/linear2'
 import { PROB_LESSONS } from './lessons/prob'
@@ -33,6 +34,7 @@ import { POLITICS_LESSONS } from './lessons/politics'
 //   lessons/calculus3.ts 高数：数列极限 / 性态 / 积分计算 / 积分应用
 //   lessons/calculus4.ts 高数：多元微分 / 多重积分 / 级数判别 / 一阶方程 / 傅里叶
 //   lessons/calculus5.ts 高数一元微分学：可导性判定 / 求导与微分计算 / 闭区间最值与应用
+//   lessons/calculus6.ts 高数多元微分学深化：连续偏导可微 / 链式隐函数几何 / 条件极值与闭区域最值
 //   lessons/linear.ts    线代：特征值与相似对角化
 //   lessons/linear2.ts   线代：矩阵 / 向量组 / 方程组 / 二次型
 //   lessons/prob.ts      概率：贝叶斯 / 矩估计与最大似然
@@ -59,6 +61,8 @@ const ALL_LESSONS: Lesson[] = [
   ...CALCULUS4_LESSONS,
   // 一元微分学系列：概念 → 计算 → 应用
   ...CALCULUS5_LESSONS,
+  // 多元微分学深化系列：概念 → 链式与几何 → 条件极值
+  ...CALCULUS6_LESSONS,
   ...LINEAR_LESSONS,
   ...LINEAR2_LESSONS,
   ...PROB_LESSONS,
@@ -93,7 +97,11 @@ const ORDER: string[] = [
   'lsn-deriv-app',
   'lsn-int',
   'lsn-intapp',
+  // 多元微分学：概念先行，总卡当速查，链式几何与极值应用在后
+  'lsn-mdiff-concept',
   'lsn-mdiff',
+  'lsn-mdiff-chain',
+  'lsn-mdiff-extremum',
   'lsn-double',
   'lsn-mint',
   'lsn-stest',

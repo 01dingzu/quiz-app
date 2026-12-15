@@ -13,6 +13,7 @@ import { LINEAR2_LESSONS } from './lessons/linear2'
 import { PROB_LESSONS } from './lessons/prob'
 import { PROB2_LESSONS } from './lessons/prob2'
 import { PROB3_LESSONS } from './lessons/prob3'
+import { PROB4_LESSONS } from './lessons/prob4'
 import { DS_LESSONS } from './lessons/cs-ds'
 import { DS2_LESSONS } from './lessons/cs-ds2'
 import { OS_LESSONS } from './lessons/cs-os'
@@ -44,6 +45,7 @@ import { POLITICS_LESSONS } from './lessons/politics'
 //   lessons/prob.ts      概率：贝叶斯 / 矩估计与最大似然
 //   lessons/prob2.ts     概率：一维分布 / 二维分布 / 数字特征
 //   lessons/prob3.ts     概率：大数定律 / 抽样分布 / 估计与检验
+//   lessons/prob4.ts     概率统计深化：估计量评选 / 抽样分布与两总体 / 检验与两类错误 / 条件期望
 //   lessons/cs-ds.ts     408 数据结构：总纲（存/找/排）/ 线性表栈队列 / 树 / 图 / 查找 / 排序
 //   lessons/cs-ds2.ts    408 数据结构深水区：线索/存储/森林转换 · 遍历/拓扑/关键路径
 //   lessons/cs-os.ts     408 操作系统：总纲（三个幻觉）/ 进程 / 调度 / PV / 死锁 / 内存 / 文件 / I/O
@@ -76,6 +78,8 @@ const ALL_LESSONS: Lesson[] = [
   ...PROB_LESSONS,
   ...PROB2_LESSONS,
   ...PROB3_LESSONS,
+  // 数理统计深化系列：评选标准 → 抽样分布与两总体 → 检验与两类错误 → 条件化工具
+  ...PROB4_LESSONS,
   ...DS_LESSONS,
   ...DS2_LESSONS,
   ...DS_FORMULA_LESSONS,
@@ -136,10 +140,16 @@ const ORDER: string[] = [
   'lsn-rv1',
   'lsn-rv2',
   'lsn-numfeat',
+  // 条件化工具接在二维分布与数字特征之后
+  'lsn-condexp',
   'lsn-mle',
+  // 求出估计量之后紧接着评判它好不好
+  'lsn-est-prop',
   'lsn-lln',
   'lsn-sample',
+  'lsn-sample-adv',
   'lsn-esttest',
+  'lsn-test-adv',
   // 408 · 数据结构（第一张是总纲：存得下、找得到、排得快）
   'lsn-ds-overview',
   'lsn-ds-list',

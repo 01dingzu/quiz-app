@@ -196,6 +196,13 @@ export interface ExamBlueprint {
   slots: ExamSlot[]
   /** 按科抽题（仅 408 使用：1-11 数据结构 / 12-22 计组 / 23-32 操作系统 / 33-40 计网） */
   bySubject?: Record<Subject408, number>
+  /**
+   * 综合应用题成套抽题（仅 408 使用）。
+   * 408 的第 41–47 题每年恰好 7 题、合计 70 分，但每题分值随年份浮动（6–16 分不等），
+   * 若按题号跨年各抽 1 题，总分会在 67–73 之间抖动，组不出稳定的 150 分卷。
+   * 因此从某一年的 applied 题中按题号整取一组，保证大题部分恒为 70 分。
+   */
+  appliedCohort?: { size: number; label: string }
   /** 默认时长（分钟） */
   durationMin: number
   /** 组卷说明（展示用） */
@@ -206,8 +213,9 @@ export const PAPER_EXAM: Record<Paper, ExamBlueprint | null> = {
   '408': {
     slots: [],
     bySubject: { 数据结构: 11, 计算机组成原理: 11, 操作系统: 10, 计算机网络: 8 },
+    appliedCohort: { size: 7, label: '综合应用题（成套 7 题）' },
     durationMin: 180,
-    note: '真实比例 11/11/10/8 = 40 题 · 单选每题 2 分 · 满分 80',
+    note: '单选 40×2 + 综合应用题 7 题 70 分 = 47 题 · 满分 150',
   },
   '政治': {
     slots: [

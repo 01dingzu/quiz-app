@@ -22,7 +22,8 @@ import { gradeAnswer } from '../lib/grade'
 /**
  * 题库：归一化后的可用题。
  * - `questions.json`：2009–2024 单选 596 题（无 type 字段，自动归入 single 分支）
- * - `applied.json`：2009–2024 综合应用题第 41–47 题（applied 分支，含小问与参考要点）
+ * - `applied.json`：2009–2023 综合应用题第 41–47 题（105 道，每年成套 7 题 70 分；
+ *   applied 分支，含小问与参考答案；408 模拟考试按年份成套抽入）
  * - `politics.json`：2010–2024 政治客观题 495 题（240 单选 + 255 多选）
  * - `math.json`：2010–2025 数学一客观题（124 选择 + 95 填空；归一时剔除 1 道空选项题 → 218）
  * - `math-applied.json`：2027 数学一解答题原创变式 10 道（高数 6 + 线代 2 + 概率 2，
@@ -160,8 +161,28 @@ function matchSlot(q: Question, sl: { type: Question['type']; subject?: string; 
 }
 
 /**
+ * 408 综合应用题的「成套年份」候选：把某一年的第 41–47 题按题号整组取出。
+ * 只有题数达标的年份才算候选 —— 15 个年份每年恰好 7 题、合计 70 分，
+ * 成套抽可保证大题部分恒为 70 分；跨年按题号各抽一道会让总分在 67–73 间抖动。
+ */
+function appliedCohorts(pool: Question[], size: number): { year: number; qs: Question[] }[] {
+  const byYear = new Map<number, Question[]>()
+  for (const q of pool) {
+    if (q.type !== 'applied') continue
+    const arr = byYear.get(q.year) ?? []
+    arr.push(q)
+    byYear.set(q.year, arr)
+  }
+  return [...byYear.entries()]
+    .filter(([, qs]) => qs.length >= size)
+    .map(([year, qs]) => ({ year, qs: [...qs].sort((a, b) => a.no - b.no).slice(0, size) }))
+    .sort((a, b) => a.year - b.year)
+}
+
+/**
  * 按当前筛选所属试卷的真实结构组卷。
- * 408 走 bySubject（各科真实比例）；政治 / 数学一 / 英语一 走 slots（按题型或科目配比）。
+ * 408 走 bySubject（各科真实比例）+ appliedCohort（成套大题）；
+ * 政治 / 数学一 / 英语一 走 slots（按题型或科目配比）。
  * 返回空数组 = 该试卷未定义蓝图，或筛完后一题都抽不到。
  */
 export function buildPaperExam(f: SessionFilter): Question[] {
@@ -174,6 +195,10 @@ export function buildPaperExam(f: SessionFilter): Question[] {
     for (const s of SUBJECTS) {
       const sub = pool.filter((q) => q.type === 'single' && q.subject === s)
       out.push(...shuffle(sub).slice(0, bp.bySubject[s]))
+    }
+    if (bp.appliedCohort) {
+      const cs = appliedCohorts(pool, bp.appliedCohort.size)
+      if (cs.length) out.push(...cs[Math.floor(Math.random() * cs.length)].qs)
     }
     return out
   }
@@ -205,11 +230,22 @@ export function examAvailability(f: SessionFilter): ExamSlotAvail[] {
   if (!bp) return []
   const pool = filterQuestions(f)
   if (bp.bySubject) {
-    return SUBJECTS.map((s) => {
+    const rows: ExamSlotAvail[] = SUBJECTS.map((s) => {
       const need = bp.bySubject![s]
       const have = pool.filter((q) => q.type === 'single' && q.subject === s).length
       return { label: s, need, have, ok: have >= need }
     })
+    if (bp.appliedCohort) {
+      const size = bp.appliedCohort.size
+      const cs = appliedCohorts(pool, size)
+      const perYear = new Map<number, number>()
+      for (const q of pool) {
+        if (q.type === 'applied') perYear.set(q.year, (perYear.get(q.year) ?? 0) + 1)
+      }
+      const have = Math.max(0, ...perYear.values())
+      rows.push({ label: bp.appliedCohort.label, need: size, have, ok: cs.length > 0 })
+    }
+    return rows
   }
   return bp.slots.map((sl) => {
     const have = pool.filter((q) => matchSlot(q, sl)).length
@@ -222,7 +258,9 @@ export function examAvailability(f: SessionFilter): ExamSlotAvail[] {
 export function examQuestionCount(paper: Paper): number {
   const bp = PAPER_EXAM[paper]
   if (!bp) return 0
-  if (bp.bySubject) return Object.values(bp.bySubject).reduce((a, b) => a + b, 0)
+  if (bp.bySubject) {
+    return Object.values(bp.bySubject).reduce((a, b) => a + b, 0) + (bp.appliedCohort?.size ?? 0)
+  }
   return bp.slots.reduce((a, s) => a + s.count, 0)
 }
 
@@ -246,7 +284,17 @@ export function examFullScore(f: SessionFilter): number {
 
   if (bp.bySubject) {
     const sin = pool.filter((q) => q.type === 'single')
-    return Math.round(avgOf(sin) * Math.min(examQuestionCount(paper), sin.length))
+    const objCount = Object.values(bp.bySubject).reduce((a, b) => a + b, 0)
+    const obj = avgOf(sin) * Math.min(objCount, sin.length)
+    let applied = 0
+    if (bp.appliedCohort) {
+      const cs = appliedCohorts(pool, bp.appliedCohort.size)
+      if (cs.length) {
+        applied =
+          cs.reduce((s, c) => s + c.qs.reduce((a, q) => a + (q.score ?? dflt), 0), 0) / cs.length
+      }
+    }
+    return Math.round(obj + applied)
   }
 
   let sum = 0

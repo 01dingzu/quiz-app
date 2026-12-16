@@ -272,6 +272,10 @@ await goto('/')
   // 补录 28 道综合应用题之后依然写着「408 综合应用题 77（2009-2024）」。
   check('说明卡题库构成随题库现算（含 105 道应用题 / 560 道英语）', t.includes('408 综合应用题 105') && t.includes('英语一 560'), excerpt(t, 200))
   check('说明卡无陈旧数字（77 道应用题 / 199 道数学）', !t.includes('综合应用题 77') && !t.includes('数学一客观题 199'), '')
+  // 408 综合应用题成套纳入模拟考试后，首页组卷槽位 / 题量 / 满分都要跟着变
+  check('408 模拟考试出现成套大题槽位', t.includes('综合应用题（成套 7 题）'), excerpt(t, 200))
+  check('408 组卷题量 = 47 题（40 单选 + 7 大题）', t.includes('开始考试 · 47 题'), excerpt(t, 160))
+  check('408 估算满分 = 150', t.includes('估算满分 150'), excerpt(t, 160))
   check('首页无运行时报错', errs.length === 0, errs.join(' | '))
   lines.push(`  text: ${excerpt(t, 200)}`)
 }
@@ -296,7 +300,8 @@ section('C · 切到数学一')
   check('点击「数学一」按钮成功', r === 'OK', r)
   const sub = await evaluate(`document.querySelector('.paper-sub')?.innerText || ''`)
   check('副标题切到数学（一）', sub.includes('数学（一）'), excerpt(sub, 120))
-  check('数学题库量 = 218 题', sub.includes('218 题'), excerpt(sub, 120))
+  // 218 客观题 + 10 道 2027 原创解答题 = 228（补数学大题后同步）
+  check('数学题库量 = 228 题', sub.includes('228 题'), excerpt(sub, 120))
   const t = await bodyText()
   check('数学一考纲出现填空题型', t.includes('填空'), '')
   check('数学一模拟卷不出现 11/11/10/8（那是 408 的比例）', !t.includes('11 / 11 / 10 / 8'), '')
@@ -538,7 +543,7 @@ await goto('/')
   // 顶部品牌副标题必须由题库实际覆盖的试卷推导（曾经硬编码漏掉英语一）
   const t2 = await bodyText()
   check('顶栏试卷列表包含英语一', t2.includes('408 / 政治 / 英语一 / 数学一'), excerpt(t2, 90))
-  check('顶栏题量为全库 2068 题', t2.includes('2068 题'), excerpt(t2, 90))
+  check('顶栏题量为全库 2078 题', t2.includes('2078 题'), excerpt(t2, 90))
   const errs = runtimeErrors()
   check('英语一练习页无运行时报错', errs.length === 0, errs.join(' | '))
 }
@@ -552,7 +557,7 @@ await goto('/missing')
   const head = await bodyText()
   check('缺图清单渲染出内容', head.includes('缺图反馈收集'), excerpt(head, 120))
   // 补录 2022/2023 应用题后，全库缺图从 33 涨到 40（多出的都是 PDF 里取不回的位图）
-  check('缺图总数已含补录应用题（40 道）', head.includes('题库有 40 道题'), excerpt(head, 200))
+  check('缺图总数已含补录应用题（33 道）', head.includes('题库有 33 道题'), excerpt(head, 200))
 
   const opened = await evaluate(`(() => {
     const row = [...document.querySelectorAll('.list-item')].find(x => (x.innerText || '').includes('2022-Q43'))

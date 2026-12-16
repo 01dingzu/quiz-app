@@ -181,7 +181,11 @@ export function normalizeQuestion(raw: Raw): Question | null {
       typeof raw.totalScore === 'number'
         ? raw.totalScore
         : parts.reduce((s, p) => s + (p.score ?? 0), 0)
-    const q: AppliedQ = { ...base, type: 'applied', totalScore, parts }
+    // 综合应用题的单题分值 = 整题总分。存量 408 / 政治 applied 只写了 totalScore，
+    // 没有 score；若不补齐，Practice 的 scoreOf 会按试卷默认值兜底（408 按 2 分、
+    // 政治按 1 分），大题进模拟考试后满分就全错了。数学一原创解答题自带 score，
+    // 与 totalScore 相等，走这里也不会被改。
+    const q: AppliedQ = { ...base, type: 'applied', score: base.score ?? totalScore, totalScore, parts }
     return q
   }
 

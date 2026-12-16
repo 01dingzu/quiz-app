@@ -12,6 +12,7 @@ import raw from '../data/questions.json'
 import rawApplied from '../data/applied.json'
 import rawPolitics from '../data/politics.json'
 import rawMath from '../data/math.json'
+import rawMathApplied from '../data/math-applied.json'
 import rawEnglish from '../data/english.json'
 import { LESSON_QUESTIONS } from '../lessons'
 import { isMissingImg } from '../lib/missingImg'
@@ -24,10 +25,12 @@ import { gradeAnswer } from '../lib/grade'
  * - `applied.json`：2009–2024 综合应用题第 41–47 题（applied 分支，含小问与参考要点）
  * - `politics.json`：2010–2024 政治客观题 495 题（240 单选 + 255 多选）
  * - `math.json`：2010–2025 数学一客观题（124 选择 + 95 填空；归一时剔除 1 道空选项题 → 218）
+ * - `math-applied.json`：2027 数学一解答题原创变式 10 道（高数 6 + 线代 2 + 概率 2，
+ *   10+12×5 现行结构；applied 分支，按小问自评计分；来源脚本 scripts/build-math-applied.mjs）
  * - `english.json`：2010–2023 英语一客观题 560 题（完形 280 + 阅读 Part A 280），
  *   带 `materials` 共享长文（70 篇）与题目上的 `materialId`
  *
- * 五条数据各自的 schema 都是原样保留的，靠 normalizeQuestion 在读入时归入判别联合，
+ * 六条数据各自的 schema 都是原样保留的，靠 normalizeQuestion 在读入时归入判别联合，
  * 因此任何一条的字段变动都不会污染另外几条。
  */
 export const BANK: Question[] = [
@@ -35,6 +38,7 @@ export const BANK: Question[] = [
   ...normalizeBank(rawApplied),
   ...normalizeBank(rawPolitics),
   ...normalizeBank(rawMath),
+  ...normalizeBank(rawMathApplied),
   ...normalizeBank((rawEnglish as { questions?: unknown }).questions),
   // 考点卡片练习题（带 lesson 外键）：不进真题抽题池，只从考点页面成组进入，
   // 但判分 / 错题本 / SRS / 统计与真题完全同路
@@ -146,6 +150,15 @@ function reorderWithSkipped(session: string[], skipped: string[]): string[] {
   return [...head, ...tail]
 }
 
+/** 槽位与题目是否匹配：题型 + 可选科目 + 可选分值 */
+function matchSlot(q: Question, sl: { type: Question['type']; subject?: string; score?: number }): boolean {
+  return (
+    q.type === sl.type &&
+    (sl.subject == null || q.subject === sl.subject) &&
+    (sl.score == null || (q.score ?? 0) === sl.score)
+  )
+}
+
 /**
  * 按当前筛选所属试卷的真实结构组卷。
  * 408 走 bySubject（各科真实比例）；政治 / 数学一 / 英语一 走 slots（按题型或科目配比）。
@@ -166,9 +179,7 @@ export function buildPaperExam(f: SessionFilter): Question[] {
   }
 
   for (const slot of bp.slots) {
-    const sub = slot.subject
-      ? pool.filter((q) => q.type === slot.type && q.subject === slot.subject)
-      : pool.filter((q) => q.type === slot.type)
+    const sub = pool.filter((q) => matchSlot(q, slot))
     out.push(...shuffle(sub).slice(0, slot.count))
   }
   return out
@@ -201,12 +212,8 @@ export function examAvailability(f: SessionFilter): ExamSlotAvail[] {
     })
   }
   return bp.slots.map((sl) => {
-    const have = (
-      sl.subject
-        ? pool.filter((q) => q.type === sl.type && q.subject === sl.subject)
-        : pool.filter((q) => q.type === sl.type)
-    ).length
-    const label = sl.subject ?? TYPE_LABEL[sl.type] ?? sl.type
+    const have = pool.filter((q) => matchSlot(q, sl)).length
+    const label = sl.label ?? sl.subject ?? TYPE_LABEL[sl.type] ?? sl.type
     return { label, need: sl.count, have, ok: have >= sl.count }
   })
 }
@@ -244,9 +251,7 @@ export function examFullScore(f: SessionFilter): number {
 
   let sum = 0
   for (const slot of bp.slots) {
-    const sub = slot.subject
-      ? pool.filter((q) => q.type === slot.type && q.subject === slot.subject)
-      : pool.filter((q) => q.type === slot.type)
+    const sub = pool.filter((q) => matchSlot(q, slot))
     sum += avgOf(sub) * Math.min(slot.count, sub.length)
   }
   return Math.round(sum)
@@ -829,6 +834,8 @@ export function paperStats(): {
   for (const a of Object.values(attempts)) {
     const q = getQuestion(a.qid)
     if (!q) continue
+    // KPI 口径是「客观题正确率」：综合应用题 / 数学解答题走自评得分率，不计入
+    if (q.type === 'applied') continue
     const p = paperOfQuestion(q)
     const st = agg.get(p) ?? { total: 0, correct: 0 }
     st.total++

@@ -227,6 +227,6 @@ export function typeLabel(q: Question): string {
     case 'single': return '单选'
     case 'multi': return '多选'
     case 'blank': return '填空'
-    case 'applied': return '综合应用'
+    case 'applied': return q.paper === '数学一' ? '解答题' : '综合应用'
   }
 }

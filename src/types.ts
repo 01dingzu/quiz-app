@@ -180,6 +180,15 @@ export interface ExamSlot {
    * （完形 20×0.5 + 阅读 20×2），所以槽位需要能按科目收窄。
    */
   subject?: string
+  /**
+   * 限定单题分值（可选）。
+   * 数学一解答题同一题型有 10 分与 12 分两种分值（现行结构 10+12×5=70），
+   * 按分值切片才能保证组出的卷子稳定是 150 分；客观题也只抽 2021 年起
+   * 每题 5 分的现行结构题。
+   */
+  score?: number
+  /** 槽位展示名（可选）；缺省取 subject 或题型中文名 */
+  label?: string
 }
 
 export interface ExamBlueprint {
@@ -210,11 +219,17 @@ export const PAPER_EXAM: Record<Paper, ExamBlueprint | null> = {
   },
   '数学一': {
     slots: [
-      { type: 'single', count: 10 },
-      { type: 'blank', count: 6 },
+      // 客观题只抽 2021 年起（每题 5 分）的现行结构题；解答题为 2027 原创变式
+      { type: 'single', count: 10, score: 5 },
+      { type: 'blank', count: 6, score: 5 },
+      // 现行解答题：第 17 题 10 分（高数）+ 第 18–22 题各 12 分（高数 3 + 线代 1 + 概率 1）
+      { type: 'applied', subject: '高等数学', score: 10, count: 1, label: '解答·高数(10分)' },
+      { type: 'applied', subject: '高等数学', score: 12, count: 3, label: '解答·高数(12分)' },
+      { type: 'applied', subject: '线性代数', count: 1, label: '解答·线代(12分)' },
+      { type: 'applied', subject: '概率统计', count: 1, label: '解答·概率(12分)' },
     ],
-    durationMin: 80,
-    note: '选择 10×5 + 填空 6×5 = 80 分 · 解答题 70 分走线下',
+    durationMin: 180,
+    note: '选择 10×5 + 填空 6×5 + 解答 70（高数 4 + 线代 1 + 概率 1）= 150 分',
   },
   '英语一': {
     slots: [

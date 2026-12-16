@@ -50,6 +50,9 @@ function bankBreakdown(): string {
   const pol = inPaper('政治')
   const math = inPaper('数学一')
   const eng = inPaper('英语一')
+  // 数学客观题的年段单独算：解答题是 2027 原创变式，不应把年段拉到 2027
+  const mathObjYears = [...new Set(REAL_BANK.filter((q) => math(q) && q.type !== 'applied').map((q) => q.year))]
+  const mathObjSpan = `${Math.min(...mathObjYears)}-${Math.max(...mathObjYears)}`
 
   return [
     `408 单选 ${n((q) => p408(q) && q.type === 'single')}（${span('408')}）`,
@@ -57,9 +60,9 @@ function bankBreakdown(): string {
     `政治 ${n(pol)}（${span('政治')}，${n((q) => pol(q) && q.type === 'single')} 单选 + ${n(
       (q) => pol(q) && q.type === 'multi',
     )} 多选）`,
-    `数学一 ${n(math)}（${span('数学一')}，${n((q) => math(q) && q.type === 'single')} 选择 + ${n(
+    `数学一 ${n(math)}（${mathObjSpan} 客观题：选择 ${n((q) => math(q) && q.type === 'single')} + 填空 ${n(
       (q) => math(q) && q.type === 'blank',
-    )} 填空）`,
+    )}；另含 2027 原创解答 ${n((q) => math(q) && q.type === 'applied')} 道，按小问自评计分）`,
     `英语一 ${n(eng)}（${span('英语一')}，完形 ${n(
       (q) => eng(q) && q.subject === '完形填空',
     )} + 阅读 ${n((q) => eng(q) && q.subject === '阅读理解')}）`,
@@ -368,15 +371,14 @@ export default function Home() {
         <br />
         · 题库共 {BANK.length} 题：{bankBreakdown()}。
         <br />
-        · 覆盖边界：只做客观题。政治分析题、数学解答题、英语主观题（作文 / 翻译 / 新题型）
-        按方案 §6 明确不做；已收录的四张试卷之外暂未纳入。
+        · 覆盖边界：政治分析题、英语主观题（作文 / 翻译 / 新题型）按方案 §6 明确不做；数学一解答题已补入 2027 原创变式（可进自由练习与模拟考试，手写后按小问自评计分）；已收录的四张试卷之外暂未纳入。
         <br />
         · 自由练习：可任意选择年份 / 科目 / 顺序，答错自动入错题本，每题可手动「☆ 标记」。做过且从没错过的题自动归档，不再重复出现（可在「归档」页查看/移出）。
         <br />
         · 按考点组题：勾选考点即组卷（可选只刷新题＋错题、每考点题数上限、随机打乱），已归档自动跳过；完整版在「考点」页的「按考点组题」。
         <br />
         · 模拟考试：按各试卷真实结构组卷（408 按 11/11/10/8 抽 40 单选；政治 16 单选 + 17 多选；
-        数学一 10 选择 + 6 填空；英语一 20 完形 + 20 阅读），可选计时；始终使用完整题库（含已归档题）。
+        数学一 10 选择 + 6 填空 + 6 解答 = 150 分；英语一 20 完形 + 20 阅读），可选计时；始终使用完整题库（含已归档题）。
         <br />
         · 填空题判定支持等价写法（分数 / 小数、π 与 pi、`x=1` 与 `1`、多解乱序），由受限求值器完成，不执行任何代码。
         <br />
